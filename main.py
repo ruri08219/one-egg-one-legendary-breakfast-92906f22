@@ -522,13 +522,20 @@ def paint():
         c.blend(px + 1, py, 255, 255, 255, 0.5)
 
     # ---------- 10. steam (shifted up 8 px) ----------
-    for col, ph in ((188, 0.0), (214, 1.7), (240, 3.4)):
-        for y in range(34, 181):
-            rise = (181 - y) / 147.0
-            cx = col + 7 * math.sin((181 - y) * 0.045 + ph)
-            for x in range(int(cx) - 16, int(cx) + 17):
+    # REVISER (2026-12-05): richer steam wisps rising from the hot egg.
+    # Was 3 thin columns, alpha 0.18, rising from y=181 up to y=34. Now 4
+    # columns (a fourth wisp over the egg's left side at x=164), alpha
+    # 0.30, rising higher to y=18, and each wisp's width breathes with
+    # height (sigma 8..12) so the columns read as curling steam rather
+    # than flat streaks. Still fully deterministic (fixed phases).
+    for col, ph in ((164, 5.1), (188, 0.0), (214, 1.7), (240, 3.4)):
+        for y in range(18, 181):
+            rise = (181 - y) / 163.0
+            cx = col + 8 * math.sin((181 - y) * 0.05 + ph)
+            sigma = 8.0 + 4.0 * math.sin((181 - y) * 0.03 + ph * 2.0)
+            for x in range(int(cx) - 20, int(cx) + 21):
                 d = abs(x - cx)
-                a = 0.18 * math.exp(-(d / 9.0) ** 2) * (0.4 + 0.6 * rise)
+                a = 0.30 * math.exp(-(d / sigma) ** 2) * (0.4 + 0.6 * rise)
                 if a > 0.004:
                     c.blend(x, y, 255, 255, 255, a)
 
